@@ -23,8 +23,8 @@
 | JaCoCo — `service` paketi | Dal **%100** (54/54), satır **%100** (146/146) |
 | JaCoCo — proje geneli | Komut %90,3 · Dal %96,6 · Satır %84,9 |
 | BDD | 8 feature, 78 senaryo koşusu (60 yeşil, 18 `@hata`) |
-| Postman | 50 istek, 172 doğrulama; yalnızca 12 `[HATA]` isteği kırmızı |
-| JMeter | 50 kullanıcı × 60 sn; 6.800 başarılı yatırmada **24.950 TL kayıp** (H-15) |
+| Postman (yerel + canlı) | 50 istek, 172 doğrulama; iki ortamda da yalnızca 12 `[HATA]` isteği kırmızı |
+| JMeter | 50 kullanıcı × 60 sn — canlı: 3.808 başarılı yatırmada **3.790 TL kayıp**, transferde toplam 20.000 → 19.998; yerel: 24.950 TL kayıp (H-15) |
 
 **Etiketleme kuralı:** Bir hatayı yakalayan her JUnit metodu `@Tag("hata")`, her Cucumber senaryosu veya Examples
 bloğu `@hata` taşır. Etiket hiçbir zaman sınıf ya da feature düzeyine konmadı. Hatalar kaynak kodda **düzeltilmedi**.
@@ -423,8 +423,10 @@ eşleyicisi, GEREKSINIMLER §7'deki hata gövdesinin beş alanını da doğrular
   Koleksiyon düzeyindeki pre-request betiği, canlı servisin bot filtresi için `User-Agent: Mozilla/5.0` ekler.
 - **Yerel Newman koşusu:** 50 istek, 172 doğrulama. Başarısız 24 doğrulamanın **tamamı** 12 `[HATA]` isteğinde;
   diğer isteklerde hata yok. Çıktılar: [`docs/postman/sonuclar/`](postman/sonuclar/) (HTML, JUnit XML, CLI metni).
-- **Canlı servis koşusu:** [DOLDURULACAK: `newman run ... --env-var baseUrl=https://lab.mykucukkara.com/s/<TOKEN>`
-  çıktısı ve ekran görüntüsü → `docs/img/postman-canli.png`]
+- **Canlı servis koşusu (17.12.2026):** `newman run ... --env-var baseUrl=https://lab.mykucukkara.com/s/<TOKEN>`.
+  Sonuç yerel koşuyla **birebir aynı**: 50 istek, 172 doğrulama, 24 başarısız doğrulama. Başarısızlar yine yalnızca
+  aynı 12 `[HATA]` isteğinde (H-01, 03, 04, 05, 08, 09, 10, 11, 12, 14, 16). Ortalama yanıt süresi 549 ms
+  (min 339, maks 994). Çıktılar: `docs/postman/sonuclar/newman-canli*` (token `<TOKEN>` olarak maskelendi).
 
 ![Newman yerel koşu](img/postman-yerel.png)
 ![Postman canlı koşu](img/postman-canli.png)
@@ -456,29 +458,43 @@ Ayrıntılar: [`performans/README.md`](../performans/README.md).
 | Yerel — GET bakiye | 50 | 2,10 | 4 | 113,7 | 0,00 |
 | Yerel — POST transfer A→B / B→A | 20 | 1,65 / 1,66 | 2 / 2 | 103,4 / 103,9 | 0,00 |
 | Yerel — **Toplam** (14.580 istek) | — | 2,43 | 5 | 224,1 | 0,01* |
-| **Canlı** — POST deposit | 50 | [DOLDURULACAK] | | | |
-| **Canlı** — GET bakiye | 50 | [DOLDURULACAK] | | | |
-| **Canlı** — transfer | 20 | [DOLDURULACAK] | | | |
+| **Canlı** — POST deposit | 50 | 165,3 | 175 | 63,6 | 0,00 |
+| **Canlı** — GET bakiye | 50 | 159,3 | 170 | 63,8 | 0,00 |
+| **Canlı** — POST transfer A→B / B→A | 20 | 170,5 / 160,2 | 178 / 173 | 38,6 / 39,1 | 0,60 / 0,80 (HTTP 500) |
+| **Canlı** — **Toplam** (8.595 istek) | — | 162,8 | 173 | 113,6 | 0,10 |
 
-\* Toplamdaki tek "hata", tutarlılık doğrulamasının bilinçli olarak başarısız olmasıdır:
+\* Yereldeki tek "hata", tutarlılık doğrulamasının bilinçli olarak başarısız olmasıdır. Canlıdaki 9 hata:
+7 transfer isteği **HTTP 500** döndü, 2 tutarlılık doğrulaması başarısız oldu.
 
 ```
+# Yerel (localhost, 17.12.2026)
 TUTARLILIK-YATIRMA basarili=6800 beklenen=68000.00 gercek=43050.00 fark=24950.00
 TUTARLILIK-TRANSFER A->B=500 B->A=500 A=10000.00 (beklenen 10000.00) B=10000.00 toplam=20000.00 (beklenen 20000.00)
+
+# Canlı (lab.mykucukkara.com, 17.12.2026)
+TUTARLILIK-YATIRMA basarili=3808 beklenen=38080.00 gercek=34290.00 fark=3790.00
+TUTARLILIK-TRANSFER A->B=497 B->A=496 A=10003.00 (beklenen 9999.00) B=9995.00 toplam=19998.00 (beklenen 20000.00)
 ```
 
 ![JMeter HTML raporu (yerel)](img/jmeter.png)
 ![JMeter HTML raporu (canlı)](img/jmeter-canli.png)
 
 **Yorum:**
-- **Darboğaz yok:** Yerelde 50 eşzamanlı kullanıcıda ortalama yanıt 3 ms'nin altında, p90 5 ms, HTTP hata oranı %0.
-  Canlı ortamda ağ gecikmesi eklenecektir; [DOLDURULACAK: canlı değerlerin yorumu].
-- **Eşzamanlılık hataya yol açtı (H-15, Kritik):** 6.800 yatırma isteğinin hepsi `200 OK` döndü, yani müşteri her
-  birinde "para yatırıldı" yanıtı aldı. Ancak hesaba bunların yalnızca 4.305'i yansıdı: **24.950 TL (%36,7) kayboldu.**
+- **Belirgin bir darboğaz yok:** Yerelde 50 eşzamanlı kullanıcıda ortalama yanıt 3 ms'nin altında (p90 5 ms).
+  Canlıda ortalama 163 ms, p90 173 ms, p95 182 ms. Min 145 ms olduğu için sürenin neredeyse tamamı ağ gidiş-dönüşü;
+  yük altında yanıt süresi dağılımı dar (yüksek kuyruk yok). Canlı throughput (113,6 istek/sn) yerelin (224 istek/sn)
+  yarısı. Kullanıcı başına istekler sıralı olduğu için bu fark sunucu kapasitesinden değil gecikmeden kaynaklanıyor.
+- **Eşzamanlılık hataya yol açtı (H-15, Kritik):** Yerelde 6.800 yatırma isteğinin hepsi `200 OK` döndü, yani
+  müşteri her birinde "para yatırıldı" yanıtı aldı. Ancak hesaba bunların yalnızca 4.305'i yansıdı:
+  **24.950 TL (%36,7) kayboldu.** Canlıda 3.808 başarılı yatırmanın 379'u kayboldu: **3.790 TL (%9,95)**.
+  Canlıda kayıp oranı daha düşük, çünkü ağ gecikmesi isteklerin sunucuda çakışma olasılığını azaltıyor.
   Kök neden, `@Version` ya da kilit olmadan yapılan oku-değiştir-yaz döngüsüdür (lost update).
   Performans metrikleri kusursuz görünürken **doğruluk** bozulmuştur. Yalnızca süre ve hata yüzdesine bakan bir
   yük testi bu hatayı kaçırırdı.
-- Transfer senaryosunda bu koşuda tutarsızlık gözlenmedi; hata zamanlamaya bağlıdır. JUnit tarafında WB-41,
+- **Transfer tutarsızlığı yalnızca canlıda görüldü:** Yerelde 1.000 transfer tutarlı kaldı. Canlıda ise iki hesabın
+  toplamı **20.000 → 19.998 TL**'ye düştü (para yok oldu, G-5). A hesabı başarılı transferlere göre 9.999 olması
+  gerekirken 10.003 TL. Ayrıca 7 transfer **HTTP 500** döndü: eşzamanlı güncellemede veritabanı istisnası
+  yakalanmadan istemciye sızdı (§7'de 500 tanımlı değil). Hata zamanlamaya bağlıdır. JUnit tarafında WB-41,
   400 eşzamanlı transferle tutarsızlığı **her koşuda** yeniden üretir.
 
 ---
@@ -645,7 +661,9 @@ işleme izin. **Orta:** sınırda yanlış davranış / yanlış kod. **Düşük
 - *Yeniden üretme:* Tek hesaba 50 eşzamanlı kullanıcı 60 sn boyunca 10 TL yatırsın (JMeter planı) veya
   32 iş parçacığı aynı anda 200 yatırma yapsın (WB-40).
 - *Beklenen:* Bakiye = başarılı işlem sayısı × tutar; transferlerde toplam para sabit.
-  *Gerçekleşen:* JMeter'da 6.800 başarılı yatırmada **24.950 TL kayıp**. WB-42'de 40 eşzamanlı 50 TL çekimin hepsi
+  *Gerçekleşen:* **Canlı serviste** 3.808 başarılı yatırmada **3.790 TL kayıp**. İki hesap arasındaki 993 başarılı
+  transferden sonra toplam para 20.000 → **19.998 TL**; 7 transfer HTTP 500 döndü. Yerelde 6.800 başarılı
+  yatırmada **24.950 TL kayıp**. WB-42'de 40 eşzamanlı 50 TL çekimin hepsi
   başarılı döndü (2.000 TL çekildi), bakiye ise yalnızca 300 TL azaldı. Banka 1.700 TL zarara uğradı.
 - *Kök neden:* Entity'de `@Version` yok, servis kilitsiz oku-değiştir-yaz yapıyor.
 - *Yakalayan testler:* `AccountServiceConcurrencyTest.eszamanliParaYatirma_kayipGuncellemeOlmamali`, `AccountServiceConcurrencyTest.eszamanliCiftYonluTransfer_toplamParaKorunmali`, `AccountServiceConcurrencyTest.eszamanliParaCekme_bakiyeTutarliOlmali`, `performans/bankaccount-yuk-testi.jmx` tutarlılık
@@ -682,6 +700,7 @@ işleme izin. **Orta:** sınırda yanlış davranış / yanlış kod. **Düşük
 **Yalnızca belirli bir teknikle bulunabilen hatalar:**
 - **H-14** yalnızca API katmanında görülür; servis birim testleri doğru istisnayı alır.
 - **H-15** yalnızca eşzamanlılık / yük altında görülür. Tek iş parçacıklı hiçbir test onu yakalayamaz.
+  Transferdeki para kaybı ve HTTP 500 yanıtları ilk kez **canlı serviste**, gerçek ağ gecikmesi altında görüldü.
 - **H-02** pratikte yalnızca beyaz kutu ile bulunabilir. Rastgele üretecin kontrol altına alınması gerekir.
 - **H-07** kara kutu ile bulunması için bir gün beklemek gerekir. Beyaz kutu (geçmiş tarihli kayıt ekleme) bunu
   saniyelere indirdi.

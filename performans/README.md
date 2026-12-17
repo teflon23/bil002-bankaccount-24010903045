@@ -56,3 +56,27 @@ TUTARLILIK-TRANSFER A->B=500 B->A=500 A=10000.00 (beklenen 10000.00) B=10000.00 
   Aynı hata `AccountServiceConcurrencyTest` (WB-40..42) ile birim düzeyinde de yeniden üretilmiştir.
 - Bu koşudaki transfer senaryosunda tutarsızlık gözlenmedi. Hata zamanlamaya bağlıdır; WB-41'de
   çift yönlü transferlerle tutarsızlık yeniden üretilmiştir.
+
+## Canlı servis sonuçları (`sonuclar/canli-*`) — 17.12.2026
+
+`jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jtoken=<TOKEN> ...` (varsayılan değerler: 50 kullanıcı × 60 sn, 20 × 25 transfer).
+Çıktılardaki token `<TOKEN>` olarak maskelendi.
+
+| Örnekleyici | İstek | Hata % | Ort. (ms) | p90 (ms) | p95 (ms) | İstek/sn |
+|---|---:|---:|---:|---:|---:|---:|
+| POST deposit 10 TL | 3808 | 0,00 | 165,3 | 175 | 187 | 63,6 |
+| GET bakiye | 3781 | 0,00 | 159,3 | 170 | 179 | 63,8 |
+| POST transfer A → B | 500 | 0,60 | 170,5 | 178 | 196 | 38,6 |
+| POST transfer B → A | 500 | 0,80 | 160,2 | 173 | 180 | 39,1 |
+| **Toplam** | 8595 | 0,10 | 162,8 | 173 | 182 | 113,6 |
+
+```
+TUTARLILIK-YATIRMA basarili=3808 beklenen=38080.00 gercek=34290.00 fark=3790.00
+TUTARLILIK-TRANSFER A->B=497 B->A=496 A=10003.00 (beklenen 9999.00) B=9995.00 toplam=19998.00 (beklenen 20000.00)
+```
+
+**Yorum:**
+- Yanıt süreleri dar bir aralıkta (min 145 ms, p95 182 ms) ve büyük kısmı ağ gecikmesi; belirgin bir darboğaz yok.
+- **Yatırmada kayıp güncelleme:** 3.808 başarılı yatırmanın 379'u bakiyeye yansımadı, **3.790 TL kayıp** (H-15).
+- **Transferde para yok oldu:** İki hesabın toplamı 20.000 → 19.998 TL. 7 transfer **HTTP 500** döndü;
+  eşzamanlı güncelleme hatası istemciye sızdı. Bu tutarsızlık yerel koşuda görülmemişti, ilk kez canlıda ortaya çıktı.

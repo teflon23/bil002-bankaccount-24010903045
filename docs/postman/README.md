@@ -29,3 +29,8 @@ newman run docs/postman/bankaccount.postman_collection.json -e docs/postman/BIL0
 
 50 istek, 172 doğrulama; 24 doğrulama başarısız. Başarısızların **tamamı** `[HATA]` isteklerinde
 (H-01, H-03, H-04, H-05, H-08, H-09, H-10, H-11, H-12, H-14, H-16). `[HATA]` olmayan istekte başarısızlık yok.
+
+## Canlı koşu özeti (`sonuclar/newman-canli-*`) — 17.12.2026
+
+50 istek, 172 doğrulama; 24 doğrulama başarısız. Sonuç yerel koşuyla birebir aynı: başarısızların tamamı aynı 12 `[HATA]`
+isteğinde. Ortalama yanıt süresi 549 ms (min 339, maks 994). Çıktılardaki token `<TOKEN>` olarak maskelendi.
