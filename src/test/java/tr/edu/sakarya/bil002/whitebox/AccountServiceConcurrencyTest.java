@@ -43,7 +43,7 @@ class AccountServiceConcurrencyTest {
     @Autowired
     private AccountService accountService;
 
-    /** WB-40 | R-2.5: 200 eşzamanlı 10 TL yatırma → bakiye = 10 × başarılı işlem sayısı. */
+    /** WB-40 | R-2.5: 200 eşzamanlı 10 TL yatırma → bakiye = 10 × başarılı işlem sayısı. Rapor: H-15. */
     @Tag("hata")
     @Test
     void eszamanliParaYatirma_kayipGuncellemeOlmamali() throws Exception {
@@ -61,7 +61,7 @@ class AccountServiceConcurrencyTest {
     /**
      * WB-41 | G-5, R-4.6: iki hesap arasında çift yönlü eşzamanlı transfer. Toplam para sabit kalmalı ve her
      * hesabın bakiyesi, başarılı dönen transferlerle birebir uyuşmalı (yalnızca toplama bakmak yetmez: iki
-     * yöndeki kayıp güncellemeler birbirini götürüp toplamı tesadüfen koruyabilir).
+     * yöndeki kayıp güncellemeler birbirini götürüp toplamı tesadüfen koruyabilir). Rapor: H-15.
      */
     @Tag("hata")
     @Test
@@ -89,7 +89,7 @@ class AccountServiceConcurrencyTest {
                         "A bakiyesi başarılı transferlerle uyuşmuyor (A->B=" + aDanB + ", B->A=" + bDenA + ")"));
     }
 
-    /** WB-42 | R-3.4, R-3.6: eşzamanlı çekimlerde bakiye negatife düşmemeli ve çekilen para kaydedilmeli. */
+    /** WB-42 | R-3.4, R-3.6: eşzamanlı çekimlerde bakiye negatife düşmemeli ve çekilen para kaydedilmeli. Rapor: H-15. */
     @Tag("hata")
     @Test
     void eszamanliParaCekme_bakiyeTutarliOlmali() throws Exception {

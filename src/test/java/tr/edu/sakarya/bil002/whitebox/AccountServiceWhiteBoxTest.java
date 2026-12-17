@@ -76,7 +76,7 @@ class AccountServiceWhiteBoxTest {
     }
 
     /**
-     * WB-03 | satır 171: {@code getBalance().longValue()} kuruşları atar ve tamsayı bölmesi yapılır.
+     * WB-03 | R-8.3, satır 171: {@code getBalance().longValue()} kuruşları atar ve tamsayı bölmesi yapılır.
      * 1.000,99 × 0,03 / 12 = 2,5025 → 2,50 olmalı; kod 2,00 hesaplar. Rapor: H-12.
      */
     @Tag("hata")
@@ -90,7 +90,7 @@ class AccountServiceWhiteBoxTest {
     }
 
     /**
-     * WB-04 | satır 171: küçük bakiyede ara sonuç 12'den küçük kalınca faiz tamamen sıfırlanır.
+     * WB-04 | R-8.3, satır 171: küçük bakiyede ara sonuç 12'den küçük kalınca faiz tamamen sıfırlanır.
      * 399 × 0,03 / 12 = 0,9975 → yarım yukarı 1,00 olmalı. Rapor: H-12.
      */
     @Tag("hata")
@@ -138,7 +138,7 @@ class AccountServiceWhiteBoxTest {
     }
 
     /**
-     * WB-08 | satır 216: PREMIUM dalı {@code total >= limit} kullanıyor, STANDARD dalı ({@code >}) ile
+     * WB-08 | R-3.5, §3, satır 216: PREMIUM dalı {@code total >= limit} kullanıyor, STANDARD dalı ({@code >}) ile
      * tutarsız. Toplamı tam 20.000 yapan ikinci çekim kabul edilmeli. Rapor: H-06.
      */
     @Tag("hata")
