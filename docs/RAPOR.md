@@ -520,6 +520,7 @@ commit `80502c3`. 17 adımın tamamı `success`; `jacoco-report`, `surefire-repo
 > verisiyle oluşturuldu. `@hata` özet kutusundaki sayılar, `ci.yml`'deki özet adımının betiğinin aynı commit'te
 > `mvn test -Dgroups=hata` çıktısı üzerinde çalıştırılmasıyla elde edildi (62 / 62 / 0).
 
+![GitHub Actions — BIL002 CI Pipeline, 11 çalışmanın tamamı yeşil (ekran görüntüsü)](img/ci-tum-calismalar.png)
 ![GitHub Actions — yeşil pipeline](img/ci-pipeline.png)
 ![GitHub Actions — @hata özeti](img/ci-hata-ozeti.png)
 

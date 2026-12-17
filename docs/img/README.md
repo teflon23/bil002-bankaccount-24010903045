@@ -10,3 +10,4 @@
 | `jmeter-canli.png` | ✔ eklendi | `performans/sonuclar/canli-html-rapor/index.html` |
 | `ci-pipeline.png`, `ci-hata-ozeti.png` | ✔ eklendi | GitHub REST API çalışma kaydı (run 49992684841) |
 | `k2-ci.png` | ✔ eklendi | GitHub REST API çalışma kaydı (run 49985454919) |
+| `ci-tum-calismalar.png` | ✔ eklendi | GitHub Actions çalışma listesi (gerçek ekran görüntüsü) |
