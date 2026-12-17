@@ -1,0 +1,14 @@
+# TDD REFACTOR — davranış korundu (2026-12-17 05:52)
+
+## mvn test -Dtest='AccountUpgrade*'
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.899 s -- in tr.edu.sakarya.bil002.integration.AccountUpgradeIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.558 s -- in tr.edu.sakarya.bil002.tdd.AccountUpgradeServiceTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## mvn test -DexcludedGroups=hata (tüm regresyon)
+[INFO] Tests run: 113, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## mvn checkstyle:check
+0 ihlal

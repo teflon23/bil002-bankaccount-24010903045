@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.RestController;
 import tr.edu.sakarya.bil002.model.Account;
 import tr.edu.sakarya.bil002.service.AccountUpgradeService;
 
+/**
+ * TDD ile eklenen hesap türü yükseltme uç noktası. Mevcut {@code AccountController}'a dokunmamak için ayrı
+ * sınıftır; aynı {@code /api/accounts} kök yolunu ve hata biçimini (GlobalExceptionHandler) kullanır.
+ */
 @RestController
 @RequestMapping(value = "/api/accounts", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AccountUpgradeController {
