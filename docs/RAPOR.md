@@ -11,12 +11,12 @@
 | Ölçüt | Değer |
 |-------|-------|
 | Bulunan hata | **16** (H-01 … H-16); 4 Kritik, 5 Yüksek, 6 Orta, 1 Düşük |
-| Testler | 161 Test ID'li JUnit metodu + 38 BDD senaryosu → **263 test koşusu** (parametreli satırlar dahil) |
-| `mvn test -DexcludedGroups=hata` | **201 test, 0 hata — BUILD SUCCESS** |
+| Testler | 163 Test ID'li JUnit metodu + 38 BDD senaryosu → **265 test koşusu** (parametreli satırlar dahil) |
+| `mvn test -DexcludedGroups=hata` | **203 test, 0 hata — BUILD SUCCESS** |
 | `mvn test -Dgroups=hata` | **62 test, 62'si kırmızı** (her biri bir gereksinim ihlalini yakalıyor) |
 | Checkstyle (main + test) | **0 ihlal** |
 | JaCoCo — `service` paketi | Dal **%100** (54/54), satır **%100** (146/146) |
-| JaCoCo — proje geneli | Komut %90,3 · Dal %96,6 · Satır %84,9 |
+| JaCoCo — proje geneli | Komut %92,5 · Dal %100 (58/58) · Satır %86,4 |
 | BDD | 8 feature, 78 senaryo koşusu (60 yeşil, 18 `@hata`) |
 | Postman (yerel + canlı) | 50 istek, 172 doğrulama; iki ortamda da yalnızca 12 `[HATA]` isteği kırmızı |
 | JMeter | 50 kullanıcı × 60 sn — canlı: 3.808 başarılı yatırmada **3.790 TL kayıp**, transferde toplam 20.000 → 19.998; yerel: 24.950 TL kayıp (H-15) |
@@ -192,7 +192,7 @@ Testi olmayan kural **yoktur**; 21 kuralda en az bir ihlal (Bölüm 9) tespit ed
 |---|---|---|---|---|
 | G-1 | Para birimi Türk Lirası'dır (TL). En küçük birim 1 kuruştur (0,01 TL). | BVA-02 | — | Karşılanıyor |
 | G-2 | Tüm tutarlar (amount, initialBalance) ondalıklı sayıdır. Ondalık … | API-13, WB-18 | — | İhlal: H-16 |
-| G-3 | Tüm API yanıtları JSON formatındadır. | API-33 | — | Karşılanıyor |
+| G-3 | Tüm API yanıtları JSON formatındadır. | API-33, WB-43 | — | Karşılanıyor |
 | G-4 | Bir işlem reddedildiğinde hesabın bakiyesi ve durumu hiç değişmemelidir. | DT-03, EP-08 | — | Karşılanıyor |
 | G-5 | İşlem birden fazla hesabı etkiliyorsa (transfer) ya tamamı gerçekleşir ya … | DT-02, DT-03, WB-41 | transfer_islemleri | İhlal: H-15 |
 | G-6 | "Gün", sunucunun yerel saatine göre 00:00:00 – 23:59:59 aralığıdır. | WB-09, WB-10, WB-11, WB-33 | para_cekme | İhlal: H-07 |
@@ -214,7 +214,7 @@ Testi olmayan kural **yoktur**; 21 kuralda en az bir ihlal (Bölüm 9) tespit ed
 | R-3.2 | amount kesinlikle sıfırdan büyük olmalıdır. amount <= 0 reddedilir. | API-21, BVA-15, EP-17 | para_cekme | İhlal: H-16 |
 | R-3.3 | Hesap ACTIVE olmalıdır. FROZEN veya CLOSED hesaptan çekim reddedilir. | API-19, EP-15, EP-16, WB-15 | para_cekme | İhlal: H-04 |
 | R-3.4 | amount <= bakiye olmalıdır. Bakiyenin tamamı çekilebilir (çekim sonrası … | API-18, API-20, BVA-07, BVA-08, WB-42 | para_cekme | İhlal: H-05 |
-| R-3.5 | Günlük çekim limiti (Bölüm 3) aşılamaz. | BVA-09, BVA-10, BVA-11, BVA-12 | para_cekme | İhlal: H-06 |
+| R-3.5 | Günlük çekim limiti (Bölüm 3) aşılamaz. | BVA-09, BVA-10, BVA-11, BVA-12, WB-08 | para_cekme | İhlal: H-06 |
 | R-3.6 | Başarılı işlemde: yeni bakiye = eski bakiye − amount. | API-17, EP-14, WB-42 | para_cekme | Karşılanıyor |
 | R-3.7 | Başarılı işlemde WITHDRAWAL tipinde, SUCCESS durumunda işlem kaydı … | EP-14 | para_cekme | Karşılanıyor |
 | R-3.8 | Reddedilen denemede WITHDRAWAL tipinde, FAILED durumunda işlem kaydı … | EP-19 | para_cekme | İhlal: H-13 |
@@ -236,7 +236,7 @@ Testi olmayan kural **yoktur**; 21 kuralda en az bir ihlal (Bölüm 9) tespit ed
 | R-7.4 | CLOSED son durumdur; hesap hiçbir yolla tekrar açılamaz. | ST-10 | hesap_durum_yonetimi | Karşılanıyor |
 | R-8.1 | Hesap ACTIVE olmalıdır. FROZEN ve CLOSED hesaplara faiz uygulanmaz … | API-30, EP-20, EP-21 | faiz_ve_islem_gecmisi | Karşılanıyor |
 | R-8.2 | Yıllık faiz oranı: STANDARD %3, PREMIUM %5. | EP-25 | faiz_ve_islem_gecmisi | İhlal: H-12 |
-| R-8.3 | Aylık faiz aşağıdaki formülle hesaplanır ve kuruşa yuvarlanır (2 ondalık, … | API-29, EP-25, EP-26 | faiz_ve_islem_gecmisi | İhlal: H-12 |
+| R-8.3 | Aylık faiz aşağıdaki formülle hesaplanır ve kuruşa yuvarlanır (2 ondalık, … | API-29, EP-25, EP-26, WB-03, WB-04 | faiz_ve_islem_gecmisi | İhlal: H-12 |
 | R-8.4 | Faiz bakiyeye eklenir. | EP-28 | faiz_ve_islem_gecmisi | Karşılanıyor |
 | R-8.5 | INTEREST tipinde, SUCCESS durumunda işlem kaydı oluşturulur (amount = faiz … | EP-25 | faiz_ve_islem_gecmisi | Karşılanıyor |
 | R-9.1 | Hesap mevcut değilse "hesap bulunamadı" hatası döner. | API-32, EP-22 | faiz_ve_islem_gecmisi | Karşılanıyor |
@@ -251,25 +251,28 @@ Testi olmayan kural **yoktur**; 21 kuralda en az bir ihlal (Bölüm 9) tespit ed
 ## 3. Beyaz Kutu Test Sonuçları
 
 Beyaz kutu testleri kaynak kod okunarak, **her karar noktasının iki dalını da** çalıştıracak şekilde yazıldı:
-`whitebox/AccountServiceWhiteBoxTest.java` (WB-01..27), `whitebox/TransactionServiceWhiteBoxTest.java` (WB-30..34)
-ve `whitebox/AccountServiceConcurrencyTest.java` (WB-40..42).
+`whitebox/AccountServiceWhiteBoxTest.java` (WB-01..27), `whitebox/TransactionServiceWhiteBoxTest.java` (WB-30..34),
+`whitebox/AccountServiceConcurrencyTest.java` (WB-40..42) ve `whitebox/GlobalExceptionHandlerWhiteBoxTest.java` (WB-43..44).
 Kapsama dosyası: [`docs/kapsama/jacoco.csv`](kapsama/jacoco.csv). Tüm testlerle (`-Dmaven.test.failure.ignore=true`)
 üretildi, çünkü `@hata` testleri de kapsamaya katkı yapar.
 
-- **Branch Coverage:** `service` paketi **%100** (54/54) · proje geneli **%96,6** (56/58)
-- **Statement (Line) Coverage:** `service` paketi **%100** (146/146) · proje geneli **%84,9** (299/352) · komut %90,3
+- **Branch Coverage:** `service` paketi **%100** (54/54) · proje geneli **%100** (58/58)
+- **Statement (Line) Coverage:** `service` paketi **%100** (146/146) · proje geneli **%86,4** (304/352) · komut %92,5
 
 | Paket | Komut | Dal | Satır | Metot |
 |-------|-------|-----|-------|-------|
 | `service` (AccountService, TransactionService, AccountUpgradeService) | 705/705 (%100) | 54/54 (%100) | 146/146 (%100) | 32/32 |
 | `controller` | 130/130 (%100) | — | 30/30 (%100) | 16/16 |
-| `exception` | 118/148 (%79,7) | 0/2 | 23/28 | 14/15 |
+| `exception` (GlobalExceptionHandler dahil) | 148/148 (%100) | 2/2 (%100) | 28/28 (%100) | 15/15 |
 | `model` | 203/251 (%80,9) | 2/2 | 66/90 | 30/42 |
 | `dto` | 86/136 (%63,2) | — | 33/55 | 21/29 |
 
-Kapsanmayan kısımlar iş mantığı içermez. Bunlar DTO/entity'lerde hiç çağrılmayan getter/setter'lar,
-`BankAccountApplication.main` ve `GlobalExceptionHandler.handleOther` içindeki 500 / `ErrorResponse` dallarıdır.
-Bu dallar gereksinimlerde tanımlı hiçbir senaryoyla tetiklenemez.
+Projede **kapsanmayan dal kalmadı** (58/58). `GlobalExceptionHandler.handleOther` içindeki
+`ex instanceof ErrorResponse` koşulunun iki dalı ilk kapsama ölçümünde 0/2 idi; WB-43 (tanımsız yol → çerçevenin
+`NoResourceFoundException`'ı → 404 JSON) ve WB-44 (beklenmeyen istisna → §7'deki 500 ve genel mesaj) ile kapatıldı.
+Bu dalın gerçekten erişilebilir olduğunu TDD'nin kırmızı çıktısı da göstermişti ("No static resource …", Bölüm 4).
+Kalan kapsanmayan **satırlar** iş mantığı içermez: DTO/entity'lerde hiç çağrılmayan getter/setter'lar ve
+`BankAccountApplication.main` (uygulama testlerde Spring test bağlamıyla başlatılır, `main` çağrılmaz).
 
 ![JaCoCo raporu — proje geneli](img/jacoco.png)
 ![JaCoCo raporu — service paketi](img/jacoco-service.png)
@@ -310,6 +313,8 @@ Bu dallar gereksinimlerde tanımlı hiçbir senaryoyla tetiklenemez.
 | getDailyWithdrawalTotal (gün sınırı) | dün 23:59:59 / bugün 00:00:00 | WB-10 `AccountServiceWhiteBoxTest.withdraw_gunSiniri_dun235959_bugunSayilmamali` | Evet, test **kırmızı** (hata) |
 | getDailyWithdrawalTotal (gün sınırı) | bugün 00:00:00 sayılmalı | WB-11 `AccountServiceWhiteBoxTest.withdraw_gunSiniri_bugun000000_bugunSayilmali` | Evet |
 | getDailyWithdrawalTotal | FAILED kayıtlar toplama girmez | WB-12 `AccountServiceWhiteBoxTest.withdraw_failedKayitlarLimiteDahilEdilmemeli` | Evet |
+| GlobalExceptionHandler.handleOther | `ex instanceof ErrorResponse` true: tanımsız yol → 404 JSON | WB-43 `GlobalExceptionHandlerWhiteBoxTest.handleOther_errorResponseDali_tanimsizYol404Json` | Evet |
+| GlobalExceptionHandler.handleOther | `ex instanceof ErrorResponse` false: beklenmeyen istisna → 500 | WB-44 `GlobalExceptionHandlerWhiteBoxTest.handleOther_beklenmeyenHataDali_500GenelMesaj` | Evet |
 
 **Kapsama ≠ doğruluk:** `service` paketinde %100 dal kapsamasına rağmen 15 hata bulundu. Hataların çoğu
 **eksik dallardan** kaynaklanıyor: `withdraw`'da `requireActive` yok, transferde hedef kontrolü yok, kapatmada bakiye
@@ -346,7 +351,19 @@ testleri dal kapsamasına ek olarak **gereksinimden türetilmiş beklenen değer
   `integration/AccountUpgradeIntegrationTest.java` (TDD-I1..I5) yazıldı. Derlemenin geçmesi için yalnızca
   `UnsupportedOperationException` fırlatan bir iskelet servis eklendi. **13/13 test kırmızı**: servis testleri
   `UnsupportedOperationException`, entegrasyon testleri ise uç nokta henüz olmadığı için 404 aldı.
-  Çıktı: [`docs/tdd/01_red_cikti.txt`](tdd/01_red_cikti.txt)
+  Kırmızı koşunun çıktısından alıntı (`mvn test -Dtest='AccountUpgrade*'`, tam metin
+  [`docs/tdd/01_red_cikti.txt`](tdd/01_red_cikti.txt)):
+
+  ```
+  [ERROR] Tests run: 5, Failures: 5, Errors: 0 -- in ...integration.AccountUpgradeIntegrationTest
+  java.lang.AssertionError: Status expected:<200> but was:<404>
+  java.lang.AssertionError: Status expected:<422> but was:<404>
+  java.lang.AssertionError: JSON path "$.message" expected:<Hesap bulunamadı: 0000000000>
+      but was:<No static resource api/accounts/0000000000/upgrade.>
+  [ERROR] Tests run: 8, Failures: 5, Errors: 3 -- in ...tdd.AccountUpgradeServiceTest
+  AssertionFailedError: Unexpected exception type thrown,
+      expected: <...AccountNotFoundException> but was: <java.lang.UnsupportedOperationException>
+  ```
 - **Yeşil (Green):** Testleri geçiren en küçük kod yazıldı. `AccountUpgradeService.upgradeToPremium` içine
   koşulların düz `if` blokları ve yeni `AccountUpgradeController` eklendi. **13/13 yeşil.**
   Çıktı: [`docs/tdd/02_green_cikti.txt`](tdd/02_green_cikti.txt)
@@ -359,9 +376,9 @@ testleri dal kapsamasına ek olarak **gereksinimden türetilmiş beklenen değer
 
   | Adım | Commit | Mesaj |
   |------|--------|-------|
-  | Red | `c4c6942` | `test(red): hesap türü yükseltme (STANDARD → PREMIUM) için başarısız birim ve entegrasyon testleri` |
-  | Green | `e8de040` | `feat(green): POST /api/accounts/{accountNumber}/upgrade uç noktası (STANDARD → PREMIUM)` |
-  | Refactor | `d8719e2` | `refactor(tdd): yükseltme kurallarını guard metotlarına ayır, AccountService.getAccount'ı yeniden kullan` |
+  | Red | `d5869d1` | `test(red): hesap türü yükseltme (STANDARD → PREMIUM) için başarısız birim ve entegrasyon testleri` |
+  | Green | `404272b` | `feat(green): POST /api/accounts/{accountNumber}/upgrade uç noktası (STANDARD → PREMIUM)` |
+  | Refactor | `c31c768` | `refactor(tdd): yükseltme kurallarını guard metotlarına ayır, AccountService.getAccount'ı yeniden kullan` |
 
   Mevcut `src/main/java` dosyalarının **hiçbiri değiştirilmedi**; yalnızca `AccountUpgradeService` ve
   `AccountUpgradeController` eklendi. Özellik BDD tarafında da `hesap_yukseltme.feature` ile kabul testine bağlandı.
@@ -550,7 +567,8 @@ TUTARLILIK-TRANSFER A->B=497 B->A=496 A=10003.00 (beklenen 9999.00) B=9995.00 to
 - **Transfer tutarsızlığı yalnızca canlıda görüldü:** Yerelde 1.000 transfer tutarlı kaldı. Canlıda ise iki hesabın
   toplamı **20.000 → 19.998 TL**'ye düştü (para yok oldu, G-5). A hesabı başarılı transferlere göre 9.999 olması
   gerekirken 10.003 TL. Ayrıca 7 transfer **HTTP 500** döndü: eşzamanlı güncellemede veritabanı istisnası
-  yakalanmadan istemciye sızdı (§7'de 500 tanımlı değil). Hata zamanlamaya bağlıdır. JUnit tarafında WB-41,
+  `GlobalExceptionHandler`'ın "beklenmeyen sunucu hatası" (§7, 500) dalına düştü. Biçim §7'ye uygundur, ancak
+istemci transferin yapılıp yapılmadığını bilemez; kök neden kilitsiz eşzamanlı güncellemedir (G-5). Hata zamanlamaya bağlıdır. JUnit tarafında WB-41,
   400 eşzamanlı transferle tutarsızlığı **her koşuda** yeniden üretir.
 
 ---
@@ -564,11 +582,11 @@ dalında çalışır:
 |------|-------|----------------|
 | 1 | `mvn checkstyle:check` | 0 ihlal ✔ |
 | 2 | `mvn compile` | ✔ |
-| 3 | `mvn test -DexcludedGroups=hata` | **201 test, 0 hata** ✔ (pipeline bu adımda yeşil kalır) |
+| 3 | `mvn test -DexcludedGroups=hata` | **203 test, 0 hata** ✔ (pipeline bu adımda yeşil kalır) |
 | 4 | `mvn test -Dgroups=hata` (continue-on-error) | 62 test, 62 kırmızı. Summary sayfasında `@hata` özeti listelenir |
 | 5 | `mvn jacoco:report` | Kapsama raporu artifact olarak yüklenir |
 
-Her push öncesi bu adımlar yerelde aynı sırayla çalıştırıldı. GitHub Actions'ta da `main`'e yapılan tüm push'larda
+Push öncesi yerelde `mvn checkstyle:check` ve `mvn test -DexcludedGroups=hata` çalıştırıldı. GitHub Actions'ta da `main`'e yapılan tüm push'larda
 pipeline **yeşil** (`completed · success`); örnek: [çalışma 49992684841](https://github.com/teflon23/bil002-bankaccount-24010903045/actions/runs/49992684841),
 Bu çalışmada 17 adımın tamamı `success`; `jacoco-report`, `surefire-reports` ve `checkstyle-report` artifact'leri yüklendi.
 
