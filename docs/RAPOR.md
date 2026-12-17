@@ -11,8 +11,8 @@
 | Ölçüt | Değer |
 |-------|-------|
 | Bulunan hata | **16** (H-01 … H-16); 4 Kritik, 5 Yüksek, 6 Orta, 1 Düşük |
-| Testler | 158 Test ID'li JUnit metodu + 38 BDD senaryosu → **261 test koşusu** (parametreli satırlar dahil) |
-| `mvn test -DexcludedGroups=hata` | **199 test, 0 hata — BUILD SUCCESS** |
+| Testler | 161 Test ID'li JUnit metodu + 38 BDD senaryosu → **263 test koşusu** (parametreli satırlar dahil) |
+| `mvn test -DexcludedGroups=hata` | **201 test, 0 hata — BUILD SUCCESS** |
 | `mvn test -Dgroups=hata` | **62 test, 62'si kırmızı** (her biri bir gereksinim ihlalini yakalıyor) |
 | Checkstyle (main + test) | **0 ihlal** |
 | JaCoCo — `service` paketi | Dal **%100** (54/54), satır **%100** (146/146) |
@@ -99,6 +99,7 @@ Her metodun Javadoc'unda Test ID'si ve gereksinim kodu bulunur.
 | EP-21 | CLOSED, faiz | InvalidAccountStateException | Beklendiği gibi | ✔ |
 | EP-25 | STANDARD 12.000 / STANDARD 0 | Faiz 30,00 / 0,00 | Beklendiği gibi | ✔ |
 | EP-26 | STANDARD 1.000 / PREMIUM 1.000 / PREMIUM 2.500,50 | Yeni bakiye 1.002,50 / 1.004,17 / 2.510,92 | 1.002,00 / 1.004,00 / 2.510,50 | ✘ |
+| EP-28 | PREMIUM 24.000, faiz | Yeni bakiye = eski bakiye + INTEREST tutarı (R-8.4) | Beklendiği gibi | ✔ |
 | EP-22 | Olmayan hesabın geçmişi | AccountNotFoundException | Beklendiği gibi | ✔ |
 | EP-23 | 3 işlemli hesap | En yeniden en eskiye sıralı liste | Beklendiği gibi | ✔ |
 | EP-24 | İşlemsiz, CLOSED hesap | Boş liste (hata değil) | Beklendiği gibi | ✔ |
@@ -179,6 +180,71 @@ Scenario Outline ile test eder.
 | ST-12 | ACTIVE | freeze → unfreeze → deposit | ACTIVE, bakiye korunur, işlem açılır | Beklendiği gibi | ✔ |
 
 ![Hesap durum geçiş diyagramı: gereksinime uygun geçişler ve uygulamanın hatalı olarak izin verdiği geçişler](img/durum-gecis.svg)
+
+### 2.5 Gereksinim İzlenebilirlik Matrisi
+
+Aşağıdaki matris `GEREKSINIMLER.md`'deki **55 kural kodunun tamamını**, onları doğrulayan test
+kimliklerine (tüm teknikler: EP, BVA, DT, ST, WB, API) ve BDD feature dosyalarına bağlar. Matris elle
+yazılmadı: test metotlarının Javadoc'undaki ve feature dosyalarının başlığındaki kural kodlarından üretildi.
+Testi olmayan kural **yoktur**; 21 kuralda en az bir ihlal (Bölüm 9) tespit edildi.
+
+| Kod | Kural (özet) | JUnit testleri | BDD | Sonuç |
+|---|---|---|---|---|
+| G-1 | Para birimi Türk Lirası'dır (TL). En küçük birim 1 kuruştur (0,01 TL). | BVA-02 | — | Karşılanıyor |
+| G-2 | Tüm tutarlar (amount, initialBalance) ondalıklı sayıdır. Ondalık … | API-13, WB-18 | — | İhlal: H-16 |
+| G-3 | Tüm API yanıtları JSON formatındadır. | API-33 | — | Karşılanıyor |
+| G-4 | Bir işlem reddedildiğinde hesabın bakiyesi ve durumu hiç değişmemelidir. | DT-03, EP-08 | — | Karşılanıyor |
+| G-5 | İşlem birden fazla hesabı etkiliyorsa (transfer) ya tamamı gerçekleşir ya … | DT-02, DT-03, WB-41 | transfer_islemleri | İhlal: H-15 |
+| G-6 | "Gün", sunucunun yerel saatine göre 00:00:00 – 23:59:59 aralığıdır. | WB-09, WB-10, WB-11, WB-33 | para_cekme | İhlal: H-07 |
+| R-1.1 | ownerName null, boş ("") veya yalnızca boşluklardan oluşuyorsa reddedilir. | API-05, EP-02 | hesap_acma | Karşılanıyor |
+| R-1.2 | accountType yalnızca "STANDARD" veya "PREMIUM" olabilir (büyük harf, … | API-06, EP-03 | hesap_acma | Karşılanıyor |
+| R-1.3 | initialBalance null ise bakiye 0.0 kabul edilir. | API-04, EP-04 | hesap_acma | Karşılanıyor |
+| R-1.4 | initialBalance negatif ise reddedilir. 0 ve pozitif değerler kabul edilir. | API-08, BVA-13, BVA-14, EP-05 | hesap_acma | İhlal: H-01 |
+| R-1.5 | Sistem benzersiz, 10 haneli bir accountNumber üretir. Hiçbir koşulda … | API-03, EP-01, EP-27, WB-24 | hesap_acma | İhlal: H-02 |
+| R-1.6 | Hesap ACTIVE durumda oluşturulur. | API-03, EP-01 | hesap_acma | Karşılanıyor |
+| R-1.7 | Hesap açılışı için işlem (Transaction) kaydı oluşturulmaz. | EP-06 | hesap_acma | Karşılanıyor |
+| R-2.1 | Hesap mevcut değilse "hesap bulunamadı" hatası döner. | API-14, EP-12 | para_yatirma | Karşılanıyor |
+| R-2.2 | amount kesinlikle sıfırdan büyük olmalıdır. amount <= 0 (0 dahil) reddedilir. | API-12, API-13, BVA-01, BVA-02, EP-08, EP-09, WB-18 | para_yatirma | İhlal: H-03, H-16 |
+| R-2.3 | Hesap ACTIVE olmalıdır. FROZEN veya CLOSED hesaba yatırma reddedilir. | API-15, EP-10, EP-11 | para_yatirma | Karşılanıyor |
+| R-2.4 | amount, hesap türünün tek seferlik maksimum yatırma limitini (Bölüm 3) aşamaz. | API-16, BVA-03, BVA-04 | para_yatirma | Karşılanıyor |
+| R-2.5 | Başarılı işlemde: yeni bakiye = eski bakiye + amount. | API-10, EP-07, WB-40 | para_yatirma | İhlal: H-15 |
+| R-2.6 | Başarılı işlemde DEPOSIT tipinde, SUCCESS durumunda işlem kaydı oluşturulur. | EP-07 | para_yatirma | Karşılanıyor |
+| R-2.7 | Reddedilen denemede DEPOSIT tipinde, FAILED durumunda işlem kaydı oluşturulur. | EP-13 | para_yatirma | İhlal: H-13 |
+| R-3.1 | Hesap mevcut değilse "hesap bulunamadı" hatası döner. | API-21, EP-18 | para_cekme | Karşılanıyor |
+| R-3.2 | amount kesinlikle sıfırdan büyük olmalıdır. amount <= 0 reddedilir. | API-21, BVA-15, EP-17 | para_cekme | İhlal: H-16 |
+| R-3.3 | Hesap ACTIVE olmalıdır. FROZEN veya CLOSED hesaptan çekim reddedilir. | API-19, EP-15, EP-16, WB-15 | para_cekme | İhlal: H-04 |
+| R-3.4 | amount <= bakiye olmalıdır. Bakiyenin tamamı çekilebilir (çekim sonrası … | API-18, API-20, BVA-07, BVA-08, WB-42 | para_cekme | İhlal: H-05 |
+| R-3.5 | Günlük çekim limiti (Bölüm 3) aşılamaz. | BVA-09, BVA-10, BVA-11, BVA-12 | para_cekme | İhlal: H-06 |
+| R-3.6 | Başarılı işlemde: yeni bakiye = eski bakiye − amount. | API-17, EP-14, WB-42 | para_cekme | Karşılanıyor |
+| R-3.7 | Başarılı işlemde WITHDRAWAL tipinde, SUCCESS durumunda işlem kaydı … | EP-14 | para_cekme | Karşılanıyor |
+| R-3.8 | Reddedilen denemede WITHDRAWAL tipinde, FAILED durumunda işlem kaydı … | EP-19 | para_cekme | İhlal: H-13 |
+| R-4.1 | amount kesinlikle sıfırdan büyük olmalıdır. | API-42, DT-11 | transfer_islemleri | Karşılanıyor |
+| R-4.2 | Her iki hesap da mevcut olmalıdır; biri bile yoksa "hesap bulunamadı" … | API-44, DT-09, DT-10 | transfer_islemleri | Karşılanıyor |
+| R-4.3 | Her iki hesap da ACTIVE olmalıdır. Kaynak veya hedef hesap FROZEN/CLOSED … | API-45, API-46, DT-03, DT-04, DT-05, DT-06, DT-08, WB-22 | transfer_islemleri | İhlal: H-08 |
+| R-4.4 | Bir hesaptan aynı hesaba transfer reddedilir (fromAccount == toAccount). | API-43, DT-07 | transfer_islemleri | İhlal: H-09 |
+| R-4.5 | Kaynak hesabın bakiyesi yeterli olmalıdır (amount <= kaynak bakiye). … | API-47, DT-02, DT-12 | transfer_islemleri | Karşılanıyor |
+| R-4.6 | Başarılı işlemde kaynak bakiyeden amount düşülür, hedef bakiyeye amount … | API-40, DT-01, WB-41 | transfer_islemleri | İhlal: H-15 |
+| R-4.7 | Başarılı işlemde her iki hesap için de TRANSFER tipinde SUCCESS işlem … | DT-01 | transfer_islemleri | Karşılanıyor |
+| R-4.8 | Transfer, günlük para çekme limitine dahil edilmez; transfer için ayrı bir … | DT-13 | transfer_islemleri | Karşılanıyor |
+| R-5.1 | Hesap ACTIVE olmalıdır. Zaten FROZEN veya CLOSED olan hesap için reddedilir. | API-23, ST-05, ST-09 | hesap_durum_yonetimi | İhlal: H-10 |
+| R-5.2 | Durum FROZEN yapılır. Bakiye değişmez. | API-22, ST-01, ST-12 | hesap_durum_yonetimi | Karşılanıyor |
+| R-6.1 | Hesap FROZEN olmalıdır. ACTIVE veya CLOSED hesap için reddedilir. | API-24, ST-02 | hesap_durum_yonetimi | Karşılanıyor |
+| R-6.2 | Durum ACTIVE yapılır. Bakiye değişmez. | API-24, ST-06, ST-12 | hesap_durum_yonetimi | Karşılanıyor |
+| R-7.1 | Hesap ACTIVE veya FROZEN olmalıdır. Zaten CLOSED ise reddedilir. | API-25, ST-11 | hesap_durum_yonetimi | Karşılanıyor |
+| R-7.2 | Bakiye tam olarak 0 olmalıdır. Bakiyesi olan hesap kapatılamaz (müşterinin … | API-26, BVA-20, ST-04, ST-08 | hesap_durum_yonetimi | İhlal: H-11 |
+| R-7.3 | Durum CLOSED yapılır. | API-25 | hesap_durum_yonetimi | Karşılanıyor |
+| R-7.4 | CLOSED son durumdur; hesap hiçbir yolla tekrar açılamaz. | ST-10 | hesap_durum_yonetimi | Karşılanıyor |
+| R-8.1 | Hesap ACTIVE olmalıdır. FROZEN ve CLOSED hesaplara faiz uygulanmaz … | API-30, EP-20, EP-21 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-8.2 | Yıllık faiz oranı: STANDARD %3, PREMIUM %5. | EP-25 | faiz_ve_islem_gecmisi | İhlal: H-12 |
+| R-8.3 | Aylık faiz aşağıdaki formülle hesaplanır ve kuruşa yuvarlanır (2 ondalık, … | API-29, EP-25, EP-26 | faiz_ve_islem_gecmisi | İhlal: H-12 |
+| R-8.4 | Faiz bakiyeye eklenir. | EP-28 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-8.5 | INTEREST tipinde, SUCCESS durumunda işlem kaydı oluşturulur (amount = faiz … | EP-25 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-9.1 | Hesap mevcut değilse "hesap bulunamadı" hatası döner. | API-32, EP-22 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-9.2 | Hesaba ait tüm işlemler (SUCCESS ve FAILED) döndürülür. | API-31, EP-23 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-9.3 | Sıralama: tarihe göre azalan (en yeni işlem ilk sırada). | API-31, EP-23 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-9.4 | Hiç işlem yoksa boş liste döner. Hesap durumu (ACTIVE/FROZEN/CLOSED) … | EP-24 | faiz_ve_islem_gecmisi | Karşılanıyor |
+| R-10.1 | Hesap mevcutsa hesap bilgisi 200 OK ile döner. | API-02 | — | Karşılanıyor |
+| R-10.2 | Hesap mevcut değilse 404 Not Found döner. | API-01 | — | İhlal: H-14 |
 
 ---
 
@@ -293,9 +359,9 @@ testleri dal kapsamasına ek olarak **gereksinimden türetilmiş beklenen değer
 
   | Adım | Commit | Mesaj |
   |------|--------|-------|
-  | Red | `d5869d1` | `test(red): hesap türü yükseltme (STANDARD → PREMIUM) için başarısız birim ve entegrasyon testleri` |
-  | Green | `404272b` | `feat(green): POST /api/accounts/{accountNumber}/upgrade uç noktası (STANDARD → PREMIUM)` |
-  | Refactor | `c31c768` | `refactor(tdd): yükseltme kurallarını guard metotlarına ayır, AccountService.getAccount'ı yeniden kullan` |
+  | Red | `c4c6942` | `test(red): hesap türü yükseltme (STANDARD → PREMIUM) için başarısız birim ve entegrasyon testleri` |
+  | Green | `e8de040` | `feat(green): POST /api/accounts/{accountNumber}/upgrade uç noktası (STANDARD → PREMIUM)` |
+  | Refactor | `d8719e2` | `refactor(tdd): yükseltme kurallarını guard metotlarına ayır, AccountService.getAccount'ı yeniden kullan` |
 
   Mevcut `src/main/java` dosyalarının **hiçbiri değiştirilmedi**; yalnızca `AccountUpgradeService` ve
   `AccountUpgradeController` eklendi. Özellik BDD tarafında da `hesap_yukseltme.feature` ile kabul testine bağlandı.
@@ -378,6 +444,7 @@ eşleyicisi, GEREKSINIMLER §7'deki hata gövdesinin beş alanını da doğrular
 | API-30 | POST | `/interest (FROZEN)` | 409 | 409 | ✔ |
 | API-31 | GET | `/api/accounts/{no}/transactions` | 200 | 200 | ✔ |
 | API-32 | GET | `/api/accounts/0000000000/transactions` | 404 | 404 | ✔ |
+| API-33 | GET/POST | `/api/accounts/{no} … (200, 400, 404)` | JSON gövde (G-3) | JSON gövde (G-3) | ✔ |
 | API-40 | POST | `/api/transactions/transfer` | 200 | 200 | ✔ |
 | API-41 | POST | `/transfer (toAccount yok)` | 400 | 400 | ✔ |
 | API-42 | POST | `/transfer (amount 0)` | 400 | 400 | ✔ |
@@ -497,13 +564,13 @@ dalında çalışır:
 |------|-------|----------------|
 | 1 | `mvn checkstyle:check` | 0 ihlal ✔ |
 | 2 | `mvn compile` | ✔ |
-| 3 | `mvn test -DexcludedGroups=hata` | **199 test, 0 hata** ✔ (pipeline bu adımda yeşil kalır) |
+| 3 | `mvn test -DexcludedGroups=hata` | **201 test, 0 hata** ✔ (pipeline bu adımda yeşil kalır) |
 | 4 | `mvn test -Dgroups=hata` (continue-on-error) | 62 test, 62 kırmızı. Summary sayfasında `@hata` özeti listelenir |
 | 5 | `mvn jacoco:report` | Kapsama raporu artifact olarak yüklenir |
 
-Her commit öncesi bu adımlar yerelde aynı sırayla çalıştırıldı. GitHub Actions'ta da `main`'e yapılan tüm push'larda
+Her push öncesi bu adımlar yerelde aynı sırayla çalıştırıldı. GitHub Actions'ta da `main`'e yapılan tüm push'larda
 pipeline **yeşil** (`completed · success`); örnek: [çalışma 49992684841](https://github.com/teflon23/bil002-bankaccount-24010903045/actions/runs/49992684841),
-commit `80502c3`. 17 adımın tamamı `success`; `jacoco-report`, `surefire-reports` ve `checkstyle-report` artifact'leri yüklendi.
+Bu çalışmada 17 adımın tamamı `success`; `jacoco-report`, `surefire-reports` ve `checkstyle-report` artifact'leri yüklendi.
 
 > `ci-pipeline.png` adım tablosu GitHub REST API'den (`/actions/runs/{id}/jobs`) alınan veriyle oluşturuldu; diğer
 > görüntüler GitHub Actions sayfasının ekran görüntüleridir. Summary sayfasında CI'ın kendi ürettiği özet:
@@ -561,8 +628,14 @@ işleme izin. **Orta:** sınırda yanlış davranış / yanlış kod. **Düşük
   sorgu `IncorrectResultSizeDataAccessException` → HTTP 500.
 - *Kök neden:* `AccountService.java:226-228` numarayı `Random` ile üretiyor ve veritabanında var mı diye bakmıyor.
   `Account.java:24` kolonunda `unique = true` yok.
-- *Yakalayan test:* `AccountServiceWhiteBoxTest.generateAccountNumber_cakismaKontroluYok`. Olasılığı düşük (9·10⁹ aralığında doğum günü problemi) olduğu için kara kutu ile
-  pratikte bulunamaz; EP-27'de 200 hesap çakışmadı.
+- *Yakalayan test:* `AccountServiceWhiteBoxTest.generateAccountNumber_cakismaKontroluYok`. Olasılığı düşük olduğu için kara kutu ile pratikte bulunamaz; EP-27'de 200 hesap
+  çakışmadı.
+- *Neden geçerli bir bulgu:* R-1.5 kuralı "**hiçbir koşulda** iki hesap aynı numarayı almamalıdır" der; yani gereksinim
+  olasılığı değil **garantiyi** ister. Kodda bu garantiyi veren hiçbir mekanizma yok (benzersizlik kontrolü, tekrar deneme
+  ya da `unique` kısıtı). Reflection yalnızca rastgele üreteci **tohumlayarak çakışmayı tekrarlanabilir** kılmak için
+  kullanıldı; uygulama kodu değiştirilmedi. Gerçek bir banka ölçeğinde risk de ihmal edilemez: 9·10⁹ olası numara
+  arasında doğum günü problemine göre P(çakışma) ≈ 1 − e^(−n²/2N) olduğundan **100.000 hesapta en az bir çakışma
+  olasılığı ≈ %43**, yaklaşık 112.000 hesapta %50'dir.
 
 **H-03: 0 TL yatırma kabul ediliyor** · R-2.2 · Orta
 - *Yeniden üretme:* ACTIVE hesap → `POST /deposit {"amount":0}`
@@ -674,7 +747,12 @@ işleme izin. **Orta:** sınırda yanlış davranış / yanlış kod. **Düşük
 - *Kök neden:* Jackson `"NaN"` metnini `Double.NaN`'a çeviriyor. `NaN < 0`, `NaN > limit` gibi karşılaştırmaların hepsi
   `false` olduğu için "negatif mantıkla" yazılmış kontrollerin hiçbiri tetiklenmiyor.
 - *Yakalayan testler:* `AccountControllerIntegrationTest.deposit_nanTutar_400Donmeli`, `AccountServiceWhiteBoxTest.deposit_nanTutar_reddedilmeli`, Postman `[HATA H-16]` (2 istek).
-  Gereksinim listesinde doğrudan geçmeyen, **keşif testiyle** bulunan bir bulgu.
+- *Neden geçerli bir bulgu:* R-2.2 ve R-3.2 tutarın "**kesinlikle sıfırdan büyük**" olmasını ister. IEEE 754'e göre
+  `NaN > 0` ifadesi **yanlıştır**; dolayısıyla NaN bu kuralı sağlamaz ve reddedilmelidir. G-2'ye göre tutar bir
+  ondalıklı **sayıdır**, NaN ise tanım gereği sayı değildir. Bulgunun kasıtlı yerleştirilmiş olup olmaması geçerliliğini
+  değiştirmez: Ödev Rehberi §1 "uygulama bu belgeden farklı davranıyorsa hata vardır" der. Etki "Kritik" olarak
+  sınıflandırıldı, çünkü bakiye geri dönülemez biçimde yanlış bir değere (NaN) dönüşüyor. Bulgu, kural listesindeki
+  sınır değerlerin (0 / 0,01) ötesine geçen **keşif testiyle** (sayı olmayan geçerli JSON değerleri) bulundu.
 
 ---
 
