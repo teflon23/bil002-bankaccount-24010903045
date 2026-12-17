@@ -12,6 +12,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -57,23 +58,35 @@ class AccountServiceConcurrencyTest {
                 () -> assertEquals(basarili * 10.0, son.getBalance(), DELTA, "Kaybolan yatırma var"));
     }
 
-    /** WB-41 | G-5, R-4.6: iki hesap arasında çift yönlü eşzamanlı transfer → toplam para sabit kalmalı. */
+    /**
+     * WB-41 | G-5, R-4.6: iki hesap arasında çift yönlü eşzamanlı transfer. Toplam para sabit kalmalı ve her
+     * hesabın bakiyesi, başarılı dönen transferlerle birebir uyuşmalı (yalnızca toplama bakmak yetmez: iki
+     * yöndeki kayıp güncellemeler birbirini götürüp toplamı tesadüfen koruyabilir).
+     */
     @Tag("hata")
     @Test
     void eszamanliCiftYonluTransfer_toplamParaKorunmali() throws Exception {
         String a = accountService.createAccount("A", "PREMIUM", 10_000.0).getAccountNumber();
         String b = accountService.createAccount("B", "PREMIUM", 10_000.0).getAccountNumber();
+        AtomicInteger aDanB = new AtomicInteger();
+        AtomicInteger bDenA = new AtomicInteger();
 
-        hepsiniAyniAndaCalistir(200, i -> {
+        hepsiniAyniAndaCalistir(400, i -> {
             if (i % 2 == 0) {
                 accountService.transfer(a, b, 10.0);
+                aDanB.incrementAndGet();
             } else {
                 accountService.transfer(b, a, 10.0);
+                bDenA.incrementAndGet();
             }
         });
 
-        double toplam = accountService.getAccount(a).getBalance() + accountService.getAccount(b).getBalance();
-        assertEquals(20_000.0, toplam, DELTA, "Transferler sırasında para yok oldu veya yaratıldı");
+        double bakiyeA = accountService.getAccount(a).getBalance();
+        double bakiyeB = accountService.getAccount(b).getBalance();
+        assertAll(
+                () -> assertEquals(20_000.0, bakiyeA + bakiyeB, DELTA, "Transferler sırasında para yok oldu veya yaratıldı"),
+                () -> assertEquals(10_000.0 - 10.0 * aDanB.get() + 10.0 * bDenA.get(), bakiyeA, DELTA,
+                        "A bakiyesi başarılı transferlerle uyuşmuyor (A->B=" + aDanB + ", B->A=" + bDenA + ")"));
     }
 
     /** WB-42 | R-3.4, R-3.6: eşzamanlı çekimlerde bakiye negatife düşmemeli ve çekilen para kaydedilmeli. */
