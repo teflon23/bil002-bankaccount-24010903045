@@ -24,14 +24,17 @@ jmeter -n -t performans/bankaccount-yuk-testi.jmx -Jyerel=true -Jprotocol=http -
   -l performans/sonuclar/yerel-sonuclar.csv -e -o performans/sonuclar/yerel-html-rapor
 ```
 
+`-e -o` ile üretilen JMeter HTML panosu yüzlerce statik dosya içerdiği için repoya eklenmedi; CSV'den
+`jmeter -g performans/sonuclar/canli-sonuclar.csv -o <klasör>` ile her an yeniden üretilebilir. Panonun ekran
+görüntüleri `docs/img/jmeter-canli.png` ve `docs/img/jmeter.png` dosyalarındadır.
+
 Ayarlanabilir property'ler: `kullanici`, `sure`, `rampa`, `dusunme`, `transferKullanici`, `transferDongu`, `sonucDizini`.
 GUI'de açıldığında tüm değerler *Test Plan → User Defined Variables* altında görülür; *HTTP Header Manager*
 `User-Agent: Mozilla/5.0` gönderir (canlı servisin bot filtresi için).
 
 ## Yerel koşu sonuçları (`sonuclar/yerel-*`) — 17.12.2026
 
-> Bu sonuçlar **yerel** örneğe (localhost:8080, H2) karşıdır. Canlı servise karşı koşu ayrıca yapılmalı ve
-> `canli-*` dosyaları olarak eklenmelidir.
+> Bu sonuçlar **yerel** örneğe (localhost:8080, H2) karşıdır; değerlendirmeye esas canlı servis koşusu aşağıdadır.
 
 | Örnekleyici | İstek | Hata % | Ort. (ms) | p90 (ms) | p95 (ms) | İstek/sn |
 |---|---:|---:|---:|---:|---:|---:|
