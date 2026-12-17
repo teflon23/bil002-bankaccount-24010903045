@@ -1,0 +1,478 @@
+newman
+
+BIL002 BankAccount API
+
+❏ 01 Hesap Açma ve Sorgulama
+↳ Hesap aç - STANDARD 1000 TL (201)
+  POST http://localhost:8080/api/accounts [201 Created, 382B, 22ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ Hesap aç - PREMIUM 0 TL (201)
+  POST http://localhost:8080/api/accounts [201 Created, 376B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ Hesap getir - mevcut (200)
+  GET http://localhost:8080/api/accounts/2268454478 [200 OK, 371B, 10ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Doğru hesap döndü
+  ✓  Bakiye 1000
+
+↳ Tüm hesaplar (200)
+  GET http://localhost:8080/api/accounts [200 OK, 2.2kB, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Liste yeni hesabı içeriyor
+
+↳ Hesap aç - boş ad (400)
+  POST http://localhost:8080/api/accounts [400 Bad Request, 289B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 400 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+  ✓  error = Bad Request
+
+↳ Hesap aç - geçersiz tür (400)
+  POST http://localhost:8080/api/accounts [400 Bad Request, 306B, 6ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 400 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Hesap aç - bozuk JSON (400)
+  POST http://localhost:8080/api/accounts [400 Bad Request, 306B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 400 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-01] Hesap aç - negatif bakiye (400 beklenir)
+  POST http://localhost:8080/api/accounts [201 Created, 373B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  1. HTTP 400 döndü
+  2. Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-14] Hesap getir - olmayan (404 beklenir)
+  GET http://localhost:8080/api/accounts/0000000000 [200 OK, 123B, 6ms]
+  ✓  Yanıt süresi < 2000 ms
+  3. HTTP 404 döndü
+  4. Hata gövdesi §7 alanlarını içeriyor
+  5. error = Not Found
+
+❏ 02 Para Yatırma
+↳ Yatır 500 TL (200)
+  POST http://localhost:8080/api/accounts/2268454478/deposit [200 OK, 374B, 10ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Bakiye 1500
+
+↳ Yatır - amount eksik (400)
+  POST http://localhost:8080/api/accounts/2268454478/deposit [400 Bad Request, 308B, 4ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 400 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+  ✓  Mesaj alan adını içeriyor
+
+↳ Yatır - limit aşımı 10000.01 (422)
+  POST http://localhost:8080/api/accounts/2268454478/deposit [422 Unprocessable Entity (WebDAV) (RFC 4918), 401B, 9ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 422 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+  ✓  error = Unprocessable Entity
+
+↳ Yatır - olmayan hesap (404)
+  POST http://localhost:8080/api/accounts/0000000000/deposit [404 Not Found, 333B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 404 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-03] Yatır 0 TL (400 beklenir)
+  POST http://localhost:8080/api/accounts/2268454478/deposit [200 OK, 371B, 8ms]
+  ✓  Yanıt süresi < 2000 ms
+  6. HTTP 400 döndü
+  7. Hata gövdesi §7 alanlarını içeriyor
+
+❏ 03 Para Çekme
+↳ Çek 200 TL (200)
+  POST http://localhost:8080/api/accounts/2268454478/withdraw [200 OK, 374B, 23ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Bakiye 1300
+
+↳ Çek - yetersiz bakiye (422)
+  POST http://localhost:8080/api/accounts/2268454478/withdraw [422 Unprocessable Entity (WebDAV) (RFC 4918), 362B, 9ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 422 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Çek - negatif tutar (400)
+  POST http://localhost:8080/api/accounts/2268454478/withdraw [400 Bad Request, 327B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 400 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Hesap aç - tam bakiye testi için 300 TL
+  POST http://localhost:8080/api/accounts [201 Created, 380B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ [HATA H-05] Tam bakiyeyi çek (200 beklenir)
+  POST http://localhost:8080/api/accounts/2172126242/withdraw [422 Unprocessable Entity (WebDAV) (RFC 4918), 362B, 8ms]
+  ✓  Yanıt süresi < 2000 ms
+  8. HTTP 200 döndü
+  9. Bakiye 0
+
+❏ 04 Transfer
+↳ Transfer 300 TL hesapNo → hesapNo2 (200)
+  POST http://localhost:8080/api/transactions/transfer [200 OK, 265B, 12ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Yanıt gövdesi API.md ile uyumlu
+
+↳ Kaynak bakiyesi 1000 (200)
+  GET http://localhost:8080/api/accounts/2268454478 [200 OK, 371B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Bakiye 1000
+
+↳ Hedef bakiyesi 300 (200)
+  GET http://localhost:8080/api/accounts/8792183409 [200 OK, 369B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Bakiye 300
+
+↳ Transfer - yetersiz bakiye (422)
+  POST http://localhost:8080/api/transactions/transfer [422 Unprocessable Entity (WebDAV) (RFC 4918), 376B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 422 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Transfer - olmayan hedef (404)
+  POST http://localhost:8080/api/transactions/transfer [404 Not Found, 327B, 10ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 404 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Transfer - toAccount eksik (400)
+  POST http://localhost:8080/api/transactions/transfer [400 Bad Request, 330B, 3ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 400 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-09] Aynı hesaba transfer (400 beklenir)
+  POST http://localhost:8080/api/transactions/transfer [200 OK, 265B, 12ms]
+  ✓  Yanıt süresi < 2000 ms
+ 10. HTTP 400 döndü
+ 11. Hata gövdesi §7 alanlarını içeriyor
+
+❏ 05 Durum Yönetimi
+↳ Dondur hesapNo2 (200)
+  POST http://localhost:8080/api/accounts/8792183409/freeze [200 OK, 372B, 6ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Durum FROZEN
+
+↳ [HATA H-10] Dondurulmuşu tekrar dondur (409 beklenir)
+  POST http://localhost:8080/api/accounts/8792183409/freeze [200 OK, 369B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+ 12. HTTP 409 döndü
+ 13. Hata gövdesi §7 alanlarını içeriyor
+ 14. error = Conflict
+
+↳ FROZEN hesaba yatırma (409)
+  POST http://localhost:8080/api/accounts/8792183409/deposit [409 Conflict, 341B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 409 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+  ✓  error = Conflict
+
+↳ FROZEN kaynaktan transfer (409)
+  POST http://localhost:8080/api/transactions/transfer [409 Conflict, 335B, 6ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 409 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-04] FROZEN hesaptan çekme (409 beklenir)
+  POST http://localhost:8080/api/accounts/8792183409/withdraw [200 OK, 372B, 9ms]
+  ✓  Yanıt süresi < 2000 ms
+ 15. HTTP 409 döndü
+ 16. Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-08] FROZEN hedefe transfer (409 beklenir)
+  POST http://localhost:8080/api/transactions/transfer [200 OK, 264B, 9ms]
+  ✓  Yanıt süresi < 2000 ms
+ 17. HTTP 409 döndü
+ 18. Hata gövdesi §7 alanlarını içeriyor
+
+↳ Dondurmayı kaldır (200)
+  POST http://localhost:8080/api/accounts/8792183409/unfreeze [200 OK, 372B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Durum ACTIVE
+
+↳ ACTIVE hesapta unfreeze (409)
+  POST http://localhost:8080/api/accounts/8792183409/unfreeze [409 Conflict, 352B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 409 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-11] Bakiyeli hesabı kapat (409 beklenir)
+  POST http://localhost:8080/api/accounts/2268454478/close [200 OK, 373B, 8ms]
+  ✓  Yanıt süresi < 2000 ms
+ 19. HTTP 409 döndü
+ 20. Hata gövdesi §7 alanlarını içeriyor
+
+↳ Hesap aç - kapatma için 0 TL
+  POST http://localhost:8080/api/accounts [201 Created, 374B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ Sıfır bakiyeli hesabı kapat (200)
+  POST http://localhost:8080/api/accounts/9599685683/close [200 OK, 366B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Durum CLOSED
+
+↳ Kapalı hesabı tekrar kapat (409)
+  POST http://localhost:8080/api/accounts/9599685683/close [409 Conflict, 319B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 409 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Kapalı hesaba yatırma (409)
+  POST http://localhost:8080/api/accounts/9599685683/deposit [409 Conflict, 341B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 409 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+↳ Olmayan hesabı dondur (404)
+  POST http://localhost:8080/api/accounts/0000000000/freeze [404 Not Found, 332B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 404 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+❏ 06 Faiz ve İşlem Geçmişi
+↳ Hesap aç - STANDARD 12000 TL
+  POST http://localhost:8080/api/accounts [201 Created, 378B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ Faiz uygula STANDARD 12000 → 12030 (200)
+  POST http://localhost:8080/api/accounts/5842053237/interest [200 OK, 370B, 8ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Bakiye 12030
+
+↳ Hesap aç - PREMIUM 1000 TL
+  POST http://localhost:8080/api/accounts [201 Created, 377B, 6ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ [HATA H-12] Faiz PREMIUM 1000 → 1004.17 (200 beklenir)
+  POST http://localhost:8080/api/accounts/4144379468/interest [200 OK, 369B, 9ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+ 21. Bakiye 1004.17
+
+↳ İşlem geçmişi hesapNo (200)
+  GET http://localhost:8080/api/accounts/2268454478/transactions [200 OK, 1.5kB, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Geçmiş boş değil ve alanlar API.md ile uyumlu
+  ✓  En yeniden en eskiye sıralı (R-9.3)
+
+↳ İşlem geçmişi alternatif yol /api/transactions/{no} (200)
+  GET http://localhost:8080/api/transactions/8792183409 [200 OK, 742B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+  ✓  Transfer kaydı var
+
+↳ İşlem geçmişi - olmayan hesap (404)
+  GET http://localhost:8080/api/accounts/0000000000/transactions [404 Not Found, 338B, 4ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 404 döndü
+  ✓  Hata gövdesi §7 alanlarını içeriyor
+
+❏ 07 Keşif (Exploratory)
+↳ Hesap aç - NaN testi için 100 TL
+  POST http://localhost:8080/api/accounts [201 Created, 377B, 5ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 201 döndü
+  ✓  Hesap numarası 10 haneli ve 0 ile başlamıyor (R-1.5)
+  ✓  Yeni hesap ACTIVE (R-1.6)
+  ✓  Tür ve bakiye doğru
+
+↳ [HATA H-16] Yatır amount="NaN" (400 beklenir)
+  POST http://localhost:8080/api/accounts/1412125177/deposit [200 OK, 368B, 7ms]
+  ✓  Yanıt süresi < 2000 ms
+ 22. HTTP 400 döndü
+ 23. Hata gövdesi §7 alanlarını içeriyor
+
+↳ [HATA H-16] NaN sonrası bakiye bozulmamalı (100)
+  GET http://localhost:8080/api/accounts/1412125177 [200 OK, 366B, 4ms]
+  ✓  Yanıt süresi < 2000 ms
+  ✓  HTTP 200 döndü
+ 24. Bakiye 100
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              50 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │             100 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              50 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             172 │              24 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 1164ms                                  │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 12.4kB (approx)                        │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 7ms [min: 3ms, max: 23ms, s.d.: 3ms] │
+└─────────────────────────────────────────────────────────────┘
+
+   #  failure         detail                                                                                                        
+                                                                                                                                    
+ 01.  AssertionError  HTTP 400 döndü                                                                                                
+                      expected response to have status code 400 but got 201                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "01 Hesap Açma ve Sorgulama / [HATA H-01] Hesap aç - negatif bakiye (400 beklenir)"                    
+                                                                                                                                    
+ 02.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { id: 11, …(7) } to have keys 'timestamp', 'status', 'error', 'message', and 'path'                  
+                      at assertion:1 in test-script                                                                                 
+                      inside "01 Hesap Açma ve Sorgulama / [HATA H-01] Hesap aç - negatif bakiye (400 beklenir)"                    
+                                                                                                                                    
+ 03.  AssertionError  HTTP 404 döndü                                                                                                
+                      expected response to have status code 404 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "01 Hesap Açma ve Sorgulama / [HATA H-14] Hesap getir - olmayan (404 beklenir)"                        
+                                                                                                                                    
+ 04.  JSONError       Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      No data, empty input at 1:1                                                                                   
+                                                                                                                                    
+                      ^                                                                                                             
+                      at assertion:1 in test-script                                                                                 
+                      inside "01 Hesap Açma ve Sorgulama / [HATA H-14] Hesap getir - olmayan (404 beklenir)"                        
+                                                                                                                                    
+ 05.  JSONError       error = Not Found                                                                                             
+                      No data, empty input at 1:1                                                                                   
+                                                                                                                                    
+                      ^                                                                                                             
+                      at assertion:2 in test-script                                                                                 
+                      inside "01 Hesap Açma ve Sorgulama / [HATA H-14] Hesap getir - olmayan (404 beklenir)"                        
+                                                                                                                                    
+ 06.  AssertionError  HTTP 400 döndü                                                                                                
+                      expected response to have status code 400 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "02 Para Yatırma / [HATA H-03] Yatır 0 TL (400 beklenir)"                                              
+                                                                                                                                    
+ 07.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { id: 9, …(7) } to have keys 'timestamp', 'status', 'error', 'message', and 'path'                   
+                      at assertion:1 in test-script                                                                                 
+                      inside "02 Para Yatırma / [HATA H-03] Yatır 0 TL (400 beklenir)"                                              
+                                                                                                                                    
+ 08.  AssertionError  HTTP 200 döndü                                                                                                
+                      expected response to have status code 200 but got 422                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "03 Para Çekme / [HATA H-05] Tam bakiyeyi çek (200 beklenir)"                                          
+                                                                                                                                    
+ 09.  AssertionError  Bakiye 0                                                                                                      
+                      expected undefined to be a number                                                                             
+                      at assertion:1 in test-script                                                                                 
+                      inside "03 Para Çekme / [HATA H-05] Tam bakiyeyi çek (200 beklenir)"                                          
+                                                                                                                                    
+ 10.  AssertionError  HTTP 400 döndü                                                                                                
+                      expected response to have status code 400 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "04 Transfer / [HATA H-09] Aynı hesaba transfer (400 beklenir)"                                        
+                                                                                                                                    
+ 11.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { toAccount: '2268454478', …(3) } to have keys 'timestamp', 'status', 'error', 'message', and 'path' 
+                      at assertion:1 in test-script                                                                                 
+                      inside "04 Transfer / [HATA H-09] Aynı hesaba transfer (400 beklenir)"                                        
+                                                                                                                                    
+ 12.  AssertionError  HTTP 409 döndü                                                                                                
+                      expected response to have status code 409 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-10] Dondurulmuşu tekrar dondur (409 beklenir)"                            
+                                                                                                                                    
+ 13.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { id: 10, …(7) } to have keys 'timestamp', 'status', 'error', 'message', and 'path'                  
+                      at assertion:1 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-10] Dondurulmuşu tekrar dondur (409 beklenir)"                            
+                                                                                                                                    
+ 14.  AssertionError  error = Conflict                                                                                              
+                      expected undefined to deeply equal 'Conflict'                                                                 
+                      at assertion:2 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-10] Dondurulmuşu tekrar dondur (409 beklenir)"                            
+                                                                                                                                    
+ 15.  AssertionError  HTTP 409 döndü                                                                                                
+                      expected response to have status code 409 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-04] FROZEN hesaptan çekme (409 beklenir)"                                 
+                                                                                                                                    
+ 16.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { id: 10, …(7) } to have keys 'timestamp', 'status', 'error', 'message', and 'path'                  
+                      at assertion:1 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-04] FROZEN hesaptan çekme (409 beklenir)"                                 
+                                                                                                                                    
+ 17.  AssertionError  HTTP 409 döndü                                                                                                
+                      expected response to have status code 409 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-08] FROZEN hedefe transfer (409 beklenir)"                                
+                                                                                                                                    
+ 18.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { toAccount: '8792183409', …(3) } to have keys 'timestamp', 'status', 'error', 'message', and 'path' 
+                      at assertion:1 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-08] FROZEN hedefe transfer (409 beklenir)"                                
+                                                                                                                                    
+ 19.  AssertionError  HTTP 409 döndü                                                                                                
+                      expected response to have status code 409 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-11] Bakiyeli hesabı kapat (409 beklenir)"                                 
+                                                                                                                                    
+ 20.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { id: 9, …(7) } to have keys 'timestamp', 'status', 'error', 'message', and 'path'                   
+                      at assertion:1 in test-script                                                                                 
+                      inside "05 Durum Yönetimi / [HATA H-11] Bakiyeli hesabı kapat (409 beklenir)"                                 
+                                                                                                                                    
+ 21.  AssertionError  Bakiye 1004.17                                                                                                
+                      expected 1004 to be close to 1004.17 +/- 0.001                                                                
+                      at assertion:1 in test-script                                                                                 
+                      inside "06 Faiz ve İşlem Geçmişi / [HATA H-12] Faiz PREMIUM 1000 → 1004.17 (200 beklenir)"                    
+                                                                                                                                    
+ 22.  AssertionError  HTTP 400 döndü                                                                                                
+                      expected response to have status code 400 but got 200                                                         
+                      at assertion:0 in test-script                                                                                 
+                      inside "07 Keşif (Exploratory) / [HATA H-16] Yatır amount="NaN" (400 beklenir)"                               
+                                                                                                                                    
+ 23.  AssertionError  Hata gövdesi §7 alanlarını içeriyor                                                                           
+                      expected { id: 16, …(7) } to have keys 'timestamp', 'status', 'error', 'message', and 'path'                  
+                      at assertion:1 in test-script                                                                                 
+                      inside "07 Keşif (Exploratory) / [HATA H-16] Yatır amount="NaN" (400 beklenir)"                               
+                                                                                                                                    
+ 24.  AssertionError  Bakiye 100                                                                                                    
+                      expected 'NaN' to be a number                                                                                 
+                      at assertion:1 in test-script                                                                                 
+                      inside "07 Keşif (Exploratory) / [HATA H-16] NaN sonrası bakiye bozulmamalı (100)"                            
