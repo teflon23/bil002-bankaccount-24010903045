@@ -272,6 +272,21 @@ class AccountServiceBlackBoxTest extends BlackBoxTestSupport {
         assertFaiz(tur, bakiye, faiz, yeni);
     }
 
+    /** EP-28 | R-8.4: faiz bakiyeye eklenir; yeni bakiye = eski bakiye + INTEREST kaydının tutarı. */
+    @Test
+    void calculateInterest_faizBakiyeyeEklenir() {
+        Account hesap = yeniHesap(PREMIUM, 24000.0);
+
+        Account sonuc = accountService.calculateInterest(hesap.getAccountNumber());
+
+        Transaction faizKaydi = gecmis(hesap).get(0);
+        assertAll(
+                () -> assertEquals(TransactionType.INTEREST, faizKaydi.getType()),
+                () -> assertEquals(24000.0 + faizKaydi.getAmount(), sonuc.getBalance(), DELTA),
+                () -> assertEquals(sonuc.getBalance(), bakiye(hesap), DELTA),
+                () -> assertEquals(sonuc.getBalance(), faizKaydi.getBalanceAfter(), DELTA));
+    }
+
     /** EP-26 | R-8.3: kuruşlu sonuç veren örnek satırlar, yarım yukarı yuvarlanmalı. Rapor: H-12. */
     @Tag("hata")
     @ParameterizedTest(name = "{0} bakiye={1} → faiz={2}")

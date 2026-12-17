@@ -366,4 +366,19 @@ class AccountControllerIntegrationTest extends ApiTestSupport {
         mockMvc.perform(get("/api/accounts/{no}/transactions", OLMAYAN))
                 .andExpect(hataGovdesi(404, "/api/accounts/" + OLMAYAN + "/transactions"));
     }
+
+    /** API-33 | G-3: başarılı ve hatalı yanıtların gövdesi JSON'dur (Content-Type application/json). */
+    @Test
+    void yanitlar_jsonFormatinda() throws Exception {
+        String no = hesapAc("STANDARD", 100.0);
+        mockMvc.perform(get("/api/accounts/{no}", no))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+        postJson("/api/accounts/" + no + "/deposit", tutar(-5.0))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+        mockMvc.perform(get("/api/accounts/{no}/transactions", OLMAYAN))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+    }
 }
