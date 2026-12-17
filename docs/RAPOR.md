@@ -6,12 +6,7 @@
 **Kısım 1 Repo URL (BankAccount):** https://github.com/teflon23/bil002-bankaccount-24010903045
 **Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/teflon23/bil002-selenium-cucumber-24010903045
 
-> Bu rapor **tek bir PDF** olarak **BYS üzerinden** teslim edilir (son tarih: **18 Aralık 2026 Cuma**;
-> dosya adı `OgrenciNo_AdSoyad_BIL002.pdf`). Yukarıdaki kapak bilgileri, özellikle **iki repo linki**,
-> PDF'in ilk sayfasında bulunmalıdır. Rapor ayrıca reponuzda `docs/RAPOR.md` olarak da kalmalıdır. Aşağıdaki
-> **Bölüm 1–10 Kısım 1**'i, en sondaki **Kısım 2** başlığı ise Selenium/Cucumber çalışmasını kapsar.
-
-### Özet
+## Yönetici Özeti
 
 | Ölçüt | Değer |
 |-------|-------|
@@ -183,13 +178,7 @@ Scenario Outline ile test eder.
 | ST-11 | CLOSED | close | Red (409), CLOSED | Red, CLOSED | ✔ |
 | ST-12 | ACTIVE | freeze → unfreeze → deposit | ACTIVE, bakiye korunur, işlem açılır | Beklendiği gibi | ✔ |
 
-```
-          freeze                     close [bakiye = 0]
- ACTIVE ─────────▶ FROZEN ──────────────────────────────▶ CLOSED
-   ▲    ◀─────────   │  ✘ freeze (H-10)                    ▲
-   │     unfreeze    └──────────── ✘ close [bakiye ≠ 0] (H-11)
-   └──────────────────────────── ✘ close [bakiye ≠ 0] (H-11)
-```
+![Hesap durum geçiş diyagramı: gereksinime uygun geçişler ve uygulamanın hatalı olarak izin verdiği geçişler](img/durum-gecis.svg)
 
 ---
 
@@ -739,8 +728,7 @@ işleme izin. **Orta:** sınırda yanlış davranış / yanlış kod. **Düşük
 
 # KISIM 2 — Selenium + Cucumber (Web Otomasyonu)
 
-> Ayrıntılı gereksinimler: [ODEV_KISIM2_SELENIUM_CUCUMBER.md](ODEV_KISIM2_SELENIUM_CUCUMBER.md)
-> Repo: https://github.com/teflon23/bil002-selenium-cucumber-24010903045
+Repo: https://github.com/teflon23/bil002-selenium-cucumber-24010903045 · Gereksinimler: `docs/ODEV_KISIM2_SELENIUM_CUCUMBER.md`
 
 ### K2.1 Seçilen Uygulama
 - **Site / uygulama:** [SauceDemo](https://www.saucedemo.com). Swag Labs demo e-ticaret uygulaması; yalnızca sitenin
