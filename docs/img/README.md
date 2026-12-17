@@ -12,3 +12,4 @@
 | `ci-hata-ozeti.png` | ✔ eklendi | GitHub Actions Summary sayfası (ekran görüntüsü, #12) |
 | `k2-ci.png`, `k2-ci-calismalar.png` | ✔ eklendi | Kısım 2 GitHub Actions Summary ve çalışma listesi (ekran görüntüsü) |
 | `ci-tum-calismalar.png` | ✔ eklendi | GitHub Actions çalışma listesi (gerçek ekran görüntüsü) |
+| `subu-logo.svg`, `durum-gecis.svg` | ✔ eklendi | Kapaktaki üniversite logosu; hesap durum geçiş diyagramı |
