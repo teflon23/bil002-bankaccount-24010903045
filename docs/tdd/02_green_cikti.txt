@@ -1,0 +1,6 @@
+# TDD GREEN — mvn test -Dtest='AccountUpgrade*' (2026-12-17 05:52)
+
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.824 s -- in tr.edu.sakarya.bil002.integration.AccountUpgradeIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.445 s -- in tr.edu.sakarya.bil002.tdd.AccountUpgradeServiceTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
