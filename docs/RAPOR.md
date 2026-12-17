@@ -1,6 +1,6 @@
 # BIL 002 Dönem Projesi Test Raporu
 
-**Öğrenci Adı:** [AD SOYAD]
+**Öğrenci Adı:** Berat Emiroğlu
 **Öğrenci No:** 24010903045
 **Tarih:** 18.12.2026
 **Kısım 1 Repo URL (BankAccount):** https://github.com/teflon23/bil002-bankaccount-24010903045
@@ -512,7 +512,13 @@ dalında çalışır:
 | 4 | `mvn test -Dgroups=hata` (continue-on-error) | 62 test, 62 kırmızı. Summary sayfasında `@hata` özeti listelenir |
 | 5 | `mvn jacoco:report` | Kapsama raporu artifact olarak yüklenir |
 
-Her commit öncesi bu adımlar yerelde aynı sırayla çalıştırıldı. Bu yüzden son commit'te pipeline yeşildir.
+Her commit öncesi bu adımlar yerelde aynı sırayla çalıştırıldı. GitHub Actions'ta da `main`'e yapılan tüm push'larda
+pipeline **yeşil** (`completed · success`); örnek: [çalışma 49992684841](https://github.com/teflon23/bil002-bankaccount-24010903045/actions/runs/49992684841),
+commit `80502c3`. 17 adımın tamamı `success`; `jacoco-report`, `surefire-reports` ve `checkstyle-report` artifact'leri yüklendi.
+
+> Aşağıdaki görüntüler çalışma kaydının GitHub REST API'den (`/actions/runs/{id}`, `/jobs`, `/artifacts`) alınan
+> verisiyle oluşturuldu. `@hata` özet kutusundaki sayılar, `ci.yml`'deki özet adımının betiğinin aynı commit'te
+> `mvn test -Dgroups=hata` çıktısı üzerinde çalıştırılmasıyla elde edildi (62 / 62 / 0).
 
 ![GitHub Actions — yeşil pipeline](img/ci-pipeline.png)
 ![GitHub Actions — @hata özeti](img/ci-hata-ozeti.png)

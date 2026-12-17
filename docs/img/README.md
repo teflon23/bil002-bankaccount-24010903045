@@ -8,5 +8,5 @@
 | `k2-cucumber-rapor.png` | ✔ eklendi | Kısım 2 `target/cucumber-reports/cucumber.html` (21/21) |
 | `postman-canli.png` | ✔ eklendi | `docs/postman/sonuclar/newman-canli.html` |
 | `jmeter-canli.png` | ✔ eklendi | `performans/sonuclar/canli-html-rapor/index.html` |
-| `ci-pipeline.png`, `ci-hata-ozeti.png` | **eklenecek** | GitHub Actions → son çalışma → Summary |
-| `k2-ci.png` | **eklenecek** | Kısım 2 reposu GitHub Actions |
+| `ci-pipeline.png`, `ci-hata-ozeti.png` | ✔ eklendi | GitHub REST API çalışma kaydı (run 49992684841) |
+| `k2-ci.png` | ✔ eklendi | GitHub REST API çalışma kaydı (run 49985454919) |
