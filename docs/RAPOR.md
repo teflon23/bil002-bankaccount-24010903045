@@ -516,13 +516,15 @@ Her commit öncesi bu adımlar yerelde aynı sırayla çalıştırıldı. GitHub
 pipeline **yeşil** (`completed · success`); örnek: [çalışma 49992684841](https://github.com/teflon23/bil002-bankaccount-24010903045/actions/runs/49992684841),
 commit `80502c3`. 17 adımın tamamı `success`; `jacoco-report`, `surefire-reports` ve `checkstyle-report` artifact'leri yüklendi.
 
-> Aşağıdaki görüntüler çalışma kaydının GitHub REST API'den (`/actions/runs/{id}`, `/jobs`, `/artifacts`) alınan
-> verisiyle oluşturuldu. `@hata` özet kutusundaki sayılar, `ci.yml`'deki özet adımının betiğinin aynı commit'te
-> `mvn test -Dgroups=hata` çıktısı üzerinde çalıştırılmasıyla elde edildi (62 / 62 / 0).
+> `ci-pipeline.png` adım tablosu GitHub REST API'den (`/actions/runs/{id}/jobs`) alınan veriyle oluşturuldu; diğer
+> görüntüler GitHub Actions sayfasının ekran görüntüleridir. Summary sayfasında CI'ın kendi ürettiği özet:
+> **Toplam 62 · Hatayı yakalayan (kırmızı) 62 · Geçen 0**. Sayfadaki "1 error – Process completed with exit code 1"
+> notu `@hata` adımından gelir: bu adım bilerek kırmızıdır ve `continue-on-error: true` olduğu için çalışma
+> **Success** olarak tamamlanır.
 
 ![GitHub Actions — BIL002 CI Pipeline, 11 çalışmanın tamamı yeşil (ekran görüntüsü)](img/ci-tum-calismalar.png)
 ![GitHub Actions — yeşil pipeline](img/ci-pipeline.png)
-![GitHub Actions — @hata özeti](img/ci-hata-ozeti.png)
+![GitHub Actions — Summary sayfası ve @hata özeti (ekran görüntüsü)](img/ci-hata-ozeti.png)
 
 **Commit geçmişi:** İş adım adım, Conventional Commits ile işlendi:
 `test(blackbox)` → `test(whitebox)` → `test(red)` → `feat(green)` → `refactor(tdd)` → `test(bdd)` ×2 →
@@ -817,4 +819,5 @@ mvn -B test -Pheadless
 gömüldüğü ayrıca doğrulandı.
 
 ![Cucumber HTML raporu](img/k2-cucumber-rapor.png)
-![Kısım 2 GitHub Actions](img/k2-ci.png)
+![Kısım 2 GitHub Actions — çalışmalar](img/k2-ci-calismalar.png)
+![Kısım 2 GitHub Actions — Summary: 21 toplam, 21 geçen, 0 başarısız](img/k2-ci.png)
