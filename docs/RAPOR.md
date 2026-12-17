@@ -3,8 +3,8 @@
 **Öğrenci Adı:** Berat Emiroğlu
 **Öğrenci No:** 24010903045
 **Tarih:** 18.12.2026
-**Kısım 1 Repo URL (BankAccount):** https://github.com/teflon23/bil002-bankaccount-24010903045
-**Kısım 2 Repo URL (Selenium + Cucumber):** https://github.com/teflon23/bil002-selenium-cucumber-24010903045
+**Kısım 1 Repo URL (BankAccount):** <https://github.com/teflon23/bil002-bankaccount-24010903045>
+**Kısım 2 Repo URL (Selenium + Cucumber):** <https://github.com/teflon23/bil002-selenium-cucumber-24010903045>
 
 ## Yönetici Özeti
 
@@ -728,7 +728,7 @@ işleme izin. **Orta:** sınırda yanlış davranış / yanlış kod. **Düşük
 
 # KISIM 2 — Selenium + Cucumber (Web Otomasyonu)
 
-Repo: https://github.com/teflon23/bil002-selenium-cucumber-24010903045 · Gereksinimler: `docs/ODEV_KISIM2_SELENIUM_CUCUMBER.md`
+Repo: <https://github.com/teflon23/bil002-selenium-cucumber-24010903045> · Gereksinimler: `docs/ODEV_KISIM2_SELENIUM_CUCUMBER.md`
 
 ### K2.1 Seçilen Uygulama
 - **Site / uygulama:** [SauceDemo](https://www.saucedemo.com). Swag Labs demo e-ticaret uygulaması; yalnızca sitenin
