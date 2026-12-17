@@ -1,0 +1,24 @@
+# TDD RED — mvn test -Dtest='AccountUpgrade*' (2026-12-17 05:51)
+
+           Status = 404
+           Status = 404
+           Status = 404
+           Status = 404
+           Status = 404
+[ERROR] Tests run: 5, Failures: 5, Errors: 0, Skipped: 0, Time elapsed: 3.544 s <<< FAILURE! -- in tr.edu.sakarya.bil002.integration.AccountUpgradeIntegrationTest
+java.lang.AssertionError: Status expected:<409> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+java.lang.AssertionError: Status expected:<409> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+java.lang.AssertionError: Status expected:<422> but was:<404>
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:637)
+java.lang.AssertionError: JSON path "$.message" expected:<Hesap bulunamadı: 0000000000> but was:<No static resource api/accounts/0000000000/upgrade.>
+[ERROR] Tests run: 8, Failures: 5, Errors: 3, Skipped: 0, Time elapsed: 0.416 s <<< FAILURE! -- in tr.edu.sakarya.bil002.tdd.AccountUpgradeServiceTest
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <tr.edu.sakarya.bil002.exception.AccountNotFoundException> but was: <java.lang.UnsupportedOperationException>
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <tr.edu.sakarya.bil002.exception.InsufficientBalanceException> but was: <java.lang.UnsupportedOperationException>
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <tr.edu.sakarya.bil002.exception.InvalidAccountStateException> but was: <java.lang.UnsupportedOperationException>
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown, expected: <tr.edu.sakarya.bil002.exception.InvalidAccountStateException> but was: <java.lang.UnsupportedOperationException>
+
+Özet: AccountUpgradeIntegrationTest 5/5 FAIL (uç nokta yok → 404), AccountUpgradeServiceTest 8/8 FAIL/ERROR (UnsupportedOperationException)
